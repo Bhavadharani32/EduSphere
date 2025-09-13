@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EduSphere - College Portal</title>
+  <style>
+    /* ---------- Basic Reset ---------- */
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+    body{background:#f4f7fb;color:#1f2937;min-height:100vh;line-height:1.4}
+
+    /* ---------- Splash ---------- */
+    .splash{
+      position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(135deg,#0f4c81,#1aa0d6);flex-direction:column;color:#fff;z-index:9999;
+    }
+    .logo {
+      width:120px;height:120px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+      background:rgba(255,255,255,0.12);backdrop-filter: blur(4px);
+      transform:scale(.6);opacity:0;animation:logoIn 900ms ease-out forwards;
+      box-shadow:0 10px 30px rgba(0,0,0,0.2);
+    }
+    .logo h1{font-size:28px;letter-spacing:1px}
+    .app-name{margin-top:16px;font-size:22px;opacity:0;transform:translateY(12px);animation:nameIn 900ms 350ms ease-out forwards;}
+    @keyframes logoIn{to{transform:scale(1);opacity:1;}}
+    @keyframes nameIn{to{opacity:1;transform:translateY(0)}}
+
+    /* ---------- Layout ---------- */
+    header{background:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 6px rgba(16,24,40,0.06);position:sticky;top:0;z-index:50;}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand .mark{width:40px;height:40px;border-radius:8px;background:linear-gradient(135deg,#0f4c81,#1aa0d6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    nav a{margin-left:12px;color:#374151;text-decoration:none;font-weight:600}
+    .container{max-width:1100px;margin:28px auto;padding:0 18px}
+
+    /* ---------- Card & Grid ---------- */
+    .grid{display:grid;grid-template-columns:1fr 320px;gap:18px}
+    .card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 6px 20px rgba(15,23,42,0.06)}
+    .row{display:flex;gap:12px;align-items:center}
+    .small{font-size:13px;color:#6b7280}
+
+    /* ---------- Dashboard cards ---------- */
+    .stats{display:flex;gap:12px}
+    .stat{flex:1;padding:14px;border-radius:8px;background:linear-gradient(180deg,#fff,#f8fafc);display:flex;flex-direction:column}
+    .stat h3{font-size:18px;margin-bottom:8px}
+    .btn{display:inline-block;background:#0f4c81;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:none;cursor:pointer}
+    .btn.ghost{background:transparent;color:#0f1724;border:1px solid #e6eef8}
+
+    /* ---------- Forms ---------- */
+    form{display:flex;flex-direction:column;gap:10px}
+    input,select,textarea{padding:10px;border-radius:8px;border:1px solid #e6eef8;background:#fbfdff}
+    label{font-weight:600;font-size:13px}
+
+    /* ---------- Left menu (mobile small) ---------- */
+    .menu{display:flex;gap:10px;align-items:center}
+    .avatar{width:36px;height:36px;border-radius:999px;background:#0f4c81;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+
+    /* ---------- Lists ---------- */
+    .list{display:flex;flex-direction:column;gap:8px}
+    .item{padding:10px;border-radius:8px;background:#fbfdff;border:1px solid #eef6fc;display:flex;justify-content:space-between;align-items:center}
+
+    /* ---------- responsive ---------- */
+    @media (max-width:900px){
+      .grid{grid-template-columns:1fr; }
+      .splash .logo{width:96px;height:96px}
+    }
+
+    /* ---------- small helpers ---------- */
+    .muted{color:#6b7280}
+    .hidden{display:none}
+    .link{color:#0f4c81;text-decoration:underline;cursor:pointer}
+    .mt{margin-top:12px}
+    .mb{margin-bottom:12px}
+  </style>
+</head>
+<body>
+
+  <!-- ====== Splash ====== -->
+  <div class="splash" id="splash">
+    <div class="logo"><h1>ES</h1></div>
+    <div class="app-name">EduSphere</div>
+  </div>
+
+  <!-- ====== Header ====== -->
+  <header>
+    <div class="brand">
+      <div class="mark">ES</div>
+      <div>
+        <div style="font-weight:700">EduSphere</div>
+        <div class="small muted">College Portal</div>
+      </div>
+    </div>
+    <div class="menu" id="headerMenu">
+      <nav id="navLinks" class="hidden">
+        <a id="navHome">Home</a>
+        <a id="navAssignments">Assignments</a>
+        <a id="navQna">Q&A</a>
+        <a id="navPlacements">Placements</a>
+        <a id="navZoom">Zoom</a>
+        <a id="navHostel" class="hidden">Hostel</a>
+      </nav>
+      <div id="authControls">
+        <a id="gotoSignup" class="link">Sign up</a>
+        <a id="gotoLogin" class="link">Login</a>
+      </div>
+      <div id="userControls" class="hidden row" style="align-items:center">
+        <div class="avatar" id="userAvatar">B</div>
+        <div id="userName" style="margin-left:8px;font-weight:700"></div>
+        <button class="btn ghost" id="logoutBtn" style="margin-left:10px">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ====== Main Container ====== -->
+  <main class="container">
+    <!-- LOGIN / SIGNUP AREA -->
+    <section id="authArea" class="card" style="max-width:700px;margin:0 auto">
+      <div id="loginView">
+        <h2>Login to EduSphere</h2>
+        <p class="small muted">Enter your credentials and select role</p>
+        <form id="loginForm">
+          <label> Email / Roll Number </label>
+          <input id="loginEmail" required placeholder="example@college.edu or roll no" />
+          <label> Password </label>
+          <input id="loginPassword" type="password" required placeholder="password" />
+          <label> Role </label>
+          <select id="loginRole">
+            <option value="student">Student</option>
+            <option value="hosteler">Hosteler Student</option>
+            <option value="teacher">Teacher</option>
+          </select>
+          <div style="display:flex;gap:10px;align-items:center">
+            <button type="submit" class="btn">Login</button>
+            <button type="button" id="showSignup" class="btn ghost">Create account</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="signupView" class="hidden">
+        <h2>Create Account</h2>
+        <p class="small muted">Signup with role-specific fields</p>
+        <form id="signupForm">
+          <label>Full Name</label>
+          <input id="suName" required />
+          <label>Email / Roll No</label>
+          <input id="suEmail" required placeholder="email or roll" />
+          <label>Password</label>
+          <input id="suPassword" type="password" required />
+          <label>Role</label>
+          <select id="suRole">
+            <option value="student">Student (Non-Hosteler)</option>
+            <option value="hosteler">Hosteler Student</option>
+            <option value="teacher">Teacher</option>
+          </select>
+
+          <label>Department</label>
+          <input id="suDept" placeholder="CSE / ECE / IT ..." />
+          <label>Year</label>
+          <select id="suYear">
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+          </select>
+
+          <div id="hostelFields" class="hidden">
+            <label>Hostel Name</label>
+            <input id="suHostel" placeholder="Hostel A" />
+            <label>Room Number</label>
+            <input id="suRoom" placeholder="E.g., B-203" />
+          </div>
+
+          <label>Contact Number</label>
+          <input id="suContact" placeholder="Mobile" />
+
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button type="submit" class="btn">Sign up</button>
+            <button type="button" id="backToLogin" class="btn ghost">Back to login</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- DASHBOARD AREA (hidden until login) -->
+    <section id="appArea" class="hidden">
+      <div class="grid">
+        <!-- Left: Main Content -->
+        <div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <h2 id="greeting">Hello, Student!</h2>
+                <div class="small muted" id="subGreeting">Welcome back to your dashboard.</div>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn" id="newAssignmentBtn">New Assignment</button>
+                <button class="btn ghost" id="newPlacementBtn">New Placement</button>
+              </div>
+            </div>
+
+            <div class="mt">
+              <div class="stats">
+                <div class="stat">
+                  <h3>Classes Today</h3>
+                  <div id="statClasses">0</div>
+                </div>
+                <div class="stat">
+                  <h3>Pending Assignments</h3>
+                  <div id="statPending">0</div>
+                </div>
+                <div class="stat">
+                  <h3>Hostel Alerts</h3>
+                  <div id="statHostel">0</div>
+                </div>
+                <div class="stat">
+                  <h3>Upcoming Events</h3>
+                  <div id="statEvents">0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- dynamic content area -->
+          <div id="mainContent" class="mt"></div>
+        </div>
+
+        <!-- Right: Sidebar -->
+        <aside>
+          <div class="card">
+            <h3>Notifications</h3>
+            <div id="notifList" class="list mt"></div>
+          </div>
+
+          <div class="card mt">
+            <h3>Quick Links</h3>
+            <div class="list mt">
+              <div class="item"><span>Assignments</span><button class="btn ghost" id="gotoAssignments">Open</button></div>
+              <div class="item"><span>Q&A</span><button class="btn ghost" id="gotoQna">Open</button></div>
+              <div class="item"><span>Placements</span><button class="btn ghost" id="gotoPlacements">Open</button></div>
+              <div class="item" id="hostelShortcut" style="display:none"><span>Hostel</span><button class="btn ghost" id="gotoHostel">Open</button></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- ---------- Templates / modals (simple) ---------- -->
+  <template id="assignmentsTemplate">
+    <div class="card">
+      <h3>Assignments</h3>
+      <div id="assignList" class="list mt"></div>
+      <div id="assignmentFormWrap" class="mt hidden card">
+        <h4>Create Assignment</h4>
+        <form id="assignmentForm">
+          <label>Title</label><input id="asTitle" required />
+          <label>Instructions</label><textarea id="asDesc"></textarea>
+          <label>Due Date</label><input id="asDue" type="date" />
+          <label>Target (dept/year)</label><input id="asTarget" placeholder="CSE-3 (or all)" />
+          <div class="mt"><button class="btn">Create</button></div>
+        </form>
+      </div>
+    </div>
+  </template>
+
+  <template id="placementTemplate">
+    <div class="card">
+      <h3>Placements</h3>
+      <div id="placeList" class="list mt"></div>
+      <div id="placementFormWrap" class="mt hidden card">
+        <h4>Create Placement</h4>
+        <form id="placementForm">
+          <label>Company</label><input id="plCompany" required />
+          <label>Role</label><input id="plRole" />
+          <label>Date</label><input id="plDate" type="date" />
+          <label>Eligibility</label><input id="plElig" placeholder="Min CGPA, dept/year etc." />
+          <label>Apply Link</label><input id="plLink" placeholder="URL" />
+          <div class="mt"><button class="btn">Publish</button></div>
+        </form>
+      </div>
+    </div>
+  </template>
+
+  <template id="qnaTemplate">
+    <div class="card">
+      <h3>Q & A</h3>
+      <div id="qList" class="list mt"></div>
+      <div class="mt card">
+        <h4>Ask a doubt</h4>
+        <form id="qForm">
+          <label>Subject / Tag</label><input id="qTag" placeholder="e.g., Math - Algebra" />
+          <label>Your question</label><textarea id="qText" required></textarea>
+          <div class="mt"><button class="btn">Post Question</button></div>
+        </form>
+      </div>
+    </div>
+  </template>
+
+  <template id="hostelTemplate">
+    <div class="card">
+      <h3>Hostel</h3>
+      <div id="hostelInfo"></div>
+      <div class="mt card">
+        <h4>File a Complaint</h4>
+        <form id="complaintForm">
+          <label>Issue</label><input id="compTitle" required />
+          <label>Description</label><textarea id="compDesc"></textarea>
+          <div class="mt"><button class="btn">Submit</button></div>
+        </form>
+      </div>
+    </div>
+  </template>
+
+  <!-- ====== Scripts ====== -->
+  <script>
+    /* ========= Utilities & Mock DB (localStorage) ========= */
+    const DB_KEY = 'edusphere_db_v1';
+
+    function readDB(){
+      return JSON.parse(localStorage.getItem(DB_KEY) || '{}');
+    }
+    function writeDB(o){ localStorage.setItem(DB_KEY, JSON.stringify(o)); }
+
+    function ensureDB(){
+      let db=readDB();
+      db.users = db.users || [];          // {id,email,name,pass,role,dept,year,hostel,room,contact}
+      db.notifications = db.notifications || []; // {id,text,time}
+      db.assignments = db.assignments || []; // {id,title,desc,due,target,createdBy,submissions:[]}
+      db.qna = db.qna || []; // {id,tag,question,askedBy,answers:[]}
+      db.placements = db.placements || []; // {id,company,role,date,elig,link,createdBy}
+      db.complaints = db.complaints || [];
+      writeDB(db);
+    }
+    ensureDB();
+
+    /* ========= Splash logic ========= */
+    window.addEventListener('load',()=>{
+      setTimeout(()=>document.getElementById('splash').style.display='none',2500);
+    });
+
+    /* ========= UI references ========= */
+    const authArea = document.getElementById('authArea');
+    const appArea = document.getElementById('appArea');
+    const loginForm = document.getElementById('loginForm');
+    const signupForm = document.getElementById('signupForm');
+    const signupView = document.getElementById('signupView');
+    const loginView = document.getElementById('loginView');
+    const showSignup = document.getElementById('showSignup');
+    const backToLogin = document.getElementById('backToLogin');
+    const hostFields = document.getElementById('hostelFields');
+    const headerMenu = document.getElementById('navLinks');
+    const authControls = document.getElementById('authControls');
+    const userControls = document.getElementById('userControls');
+    const userNameEl = document.getElementById('userName');
+    const userAvatar = document.getElementById('userAvatar');
+    const navHostel = document.getElementById('navHostel');
+    const hostelShortcut = document.getElementById('hostelShortcut');
+
+    /* ========= State ========= */
+    let currentUser = null; // loaded user object after login
+
+    /* ========= Signup view toggle ========= */
+    showSignup.onclick = ()=>{ loginView.classList.add('hidden'); signupView.classList.remove('hidden'); }
+    backToLogin.onclick = ()=>{ signupView.classList.add('hidden'); loginView.classList.remove('hidden'); }
+
+    document.getElementById('suRole').addEventListener('change', (e)=>{
+      hostFields.classList.toggle('hidden', e.target.value !== 'hosteler');
+    });
+
+    /* ========= Signup handler ========= */
+    signupForm.addEventListener('submit', (ev)=>{
+      ev.preventDefault();
+      const db = readDB();
+      const id = 'u'+Date.now();
+      const user = {
+        id,
+        name: document.getElementById('suName').value.trim(),
+        email: document.getElementById('suEmail').value.trim().toLowerCase(),
+        pass: document.getElementById('suPassword').value,
+        role: document.getElementById('suRole').value,
+        dept: document.getElementById('suDept').value,
+        year: document.getElementById('suYear').value,
+        hostel: document.getElementById('suHostel').value || null,
+        room: document.getElementById('suRoom').value || null,
+        contact: document.getElementById('suContact').value || null
+      };
+      // simple duplicate check
+      if (db.users.find(u=>u.email===user.email)){
+        alert('User with this email/roll already exists.');
+        return;
+      }
+      db.users.push(user);
+      writeDB(db);
+      alert('Account created. Please login.');
+      signupView.classList.add('hidden');
+      loginView.classList.remove('hidden');
+      signupForm.reset();
+    });
+
+    /* ========= Login handler ========= */
+    loginForm.addEventListener('submit', (ev)=>{
+      ev.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPassword').value;
+      const role = document.getElementById('loginRole').value;
+      const db = readDB();
+      const user = db.users.find(u=>u.email===email && u.pass===pass && u.role===role);
+      if (!user){ alert('Invalid credentials or role.'); return; }
+      currentUser = user;
+      onLogin();
+    });
+
+    /* ========= After login: render dashboard & nav ========= */
+    function onLogin(){
+      document.getElementById('authArea').classList.add('hidden');
+      document.getElementById('appArea').classList.remove('hidden');
+      authControls.classList.add('hidden');
+      userControls.classList.remove('hidden');
+      headerMenu.classList.remove('hidden');
+      userNameEl.textContent = currentUser.name.split(' ')[0];
+      userAvatar.textContent = (currentUser.name[0]||'U').toUpperCase();
+      // show hostel nav only if hosteler
+      navHostel.classList.toggle('hidden', currentUser.role !== 'hosteler');
+      hostelShortcut.style.display = currentUser.role==='hosteler' ? 'flex' : 'none';
+      // populate default content (home)
+      renderHome();
+      refreshStats();
+      renderNotifications();
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', ()=>{
+      location.reload(); // quick logout
+    });
+
+    /* ========= Navigation buttons ========= */
+    document.getElementById('gotoSignup').addEventListener('click', ()=>{ loginView.classList.add('hidden'); signupView.classList.remove('hidden'); window.scrollTo(0,0);});
+    document.getElementById('gotoLogin').addEventListener('click', ()=>{ signupView.classList.add('hidden'); loginView.classList.remove('hidden'); window.scrollTo(0,0);});
+    document.getElementById('navAssignments').addEventListener('click', ()=>renderAssignments());
+    document.getElementById('navQna').addEventListener('click', ()=>renderQna());
+    document.getElementById('navPlacements').addEventListener('click', ()=>renderPlacements());
+    document.getElementById('navZoom').addEventListener('click', ()=>renderZoom());
+    document.getElementById('navHome').addEventListener('click', ()=>renderHome());
+    document.getElementById('navHostel').addEventListener('click', ()=>renderHostel());
+    document.getElementById('gotoAssignments').addEventListener('click', ()=>renderAssignments());
+    document.getElementById('gotoQna').addEventListener('click', ()=>renderQna());
+    document.getElementById('gotoPlacements').addEventListener('click', ()=>renderPlacements());
+    document.getElementById('gotoHostel').addEventListener('click', ()=>renderHostel());
+    document.getElementById('newAssignmentBtn').addEventListener('click', ()=>{ if(currentUser.role==='teacher') toggleCreateAssignment(); else alert('Only teachers can create assignments.');});
+    document.getElementById('newPlacementBtn').addEventListener('click', ()=>{ if(currentUser.role==='teacher') toggleCreatePlacement(); else alert('Only teachers can create placements.');});
+
+    /* ========= Render Home ========= */
+    function renderHome(){
+      const main = document.getElementById('mainContent');
+      main.innerHTML = '';
+      const v = document.createElement('div'); v.className='card';
+      v.innerHTML = `<h3>Dashboard Overview</h3>
+        <p class="small muted">Quick access to your modules.</p>
+        <div class="mt">
+          <div class="list">
+            <div class="item"><div><strong>Role:</strong> ${currentUser.role}</div><div class="small muted">Department: ${currentUser.dept||'—'} | Year: ${currentUser.year||'—'}</div></div>
+            ${currentUser.role==='hosteler' ? `<div class="item"><div><strong>Hostel:</strong> ${currentUser.hostel||'—'}</div><div class="small muted">Room: ${currentUser.room||'—'}</div></div>` : ''}
+          </div>
+        </div>`;
+      main.appendChild(v);
+
+      // add assignments, qna, placements previews:
+      renderAssignmentsPreview(main);
+      renderQnaPreview(main);
+      renderPlacementsPreview(main);
+      renderZoomPreview(main);
+    }
+
+    /* ========= Notifications ========= */
+    function renderNotifications(){
+      const db = readDB();
+      const list = document.getElementById('notifList');
+      list.innerHTML = '';
+      db.notifications.slice().reverse().forEach(n=>{
+        const el = document.createElement('div'); el.className='item';
+        el.innerHTML = `<div>${n.text}</div><div class="small muted">${new Date(n.time).toLocaleString()}</div>`;
+        list.appendChild(el);
+      });
+    }
+    // helper to push notification
+    function pushNotif(text){
+      const db = readDB();
+      db.notifications.push({id:'n'+Date.now(),text,time:Date.now()});
+      writeDB(db);
+      renderNotifications();
+    }
+
+    /* ========= Stats ========= */
+    function refreshStats(){
+      const db = readDB();
+      document.getElementById('statClasses').textContent = Math.floor(Math.random()*4)+1; // mock
+      // pending assignments
+      const pending = db.assignments.reduce((acc,a)=>{
+        if(currentUser.role!=='teacher'){
+          // if student, count if not submitted
+          const sub = a.submissions.find(s=>s.by===currentUser.email);
+          if(!sub) return acc+1;
+        } else { // teacher sees total pending to review
+          const toReview = a.submissions.filter(s=>!s.reviewed).length;
+          return acc + toReview;
+        }
+        return acc;
+      },0);
+      document.getElementById('statPending').textContent = pending;
+      document.getElementById('statHostel').textContent = db.notifications.filter(n=>n.text.toLowerCase().includes('hostel')).length;
+      document.getElementById('statEvents').textContent = db.placements.length;
+    }
+
+    /* ========= Assignments Module ========= */
+    function renderAssignments(){
+      const tpl = document.getElementById('assignmentsTemplate').content.cloneNode(true);
+      const wrapper = tpl.querySelector('div');
+      const asList = wrapper.querySelector('#assignList');
+      const formWrap = wrapper.querySelector('#assignmentFormWrap');
+      // show create for teachers
+      if(currentUser.role==='teacher'){ formWrap.classList.remove('hidden'); }
+      wrapper.querySelector('#assignmentForm')?.addEventListener('submit', (ev)=>{
+        ev.preventDefault();
+        const db = readDB();
+        const id = 'a'+Date.now();
+        db.assignments.push({id,title:document.getElementById('asTitle').value,desc:document.getElementById('asDesc').value,due:document.getElementById('asDue').value,target:document.getElementById('asTarget').value || 'all',createdBy:currentUser.email,submissions:[]});
+        writeDB(db);
+        alert('Assignment created.');
+        renderAssignments();
+        refreshStats();
+      });
+
+      // build list
+      const db = readDB();
+      asList.innerHTML = '';
+      db.assignments.slice().reverse().forEach(a=>{
+        const item = document.createElement('div'); item.className='item';
+        const left = document.createElement('div');
+        left.innerHTML = `<strong>${a.title}</strong><div class="small muted">${a.desc||''}</div><div class="small muted">Due: ${a.due||'—'}</div>`;
+        const right = document.createElement('div');
+        // student actions
+        if(currentUser.role!=='teacher'){
+          const sub = a.submissions.find(s=>s.by===currentUser.email);
+          right.innerHTML = sub ? `<div class="small">Submitted</div>` : `<button class="btn" onclick="submitAssignment('${a.id}')">Submit</button>`;
+        } else {
+          right.innerHTML = `<button class="btn" onclick="viewSubmissions('${a.id}')">View Submissions (${a.submissions.length})</button>`;
+        }
+        item.appendChild(left); item.appendChild(right);
+        asList.appendChild(item);
+      });
+
+      // place into main content
+      const main = document.getElementById('mainContent'); main.innerHTML = ''; main.appendChild(wrapper);
+    }
+
+    function renderAssignmentsPreview(container){
+      const db = readDB();
+      const preview = document.createElement('div'); preview.className='mt card';
+      preview.innerHTML = '<h4>Recent Assignments</h4>';
+      const list = document.createElement('div'); list.className='list mt';
+      db.assignments.slice().reverse().slice(0,3).forEach(a=>{
+        const el = document.createElement('div'); el.className='item';
+        el.innerHTML = `<div><strong>${a.title}</strong><div class="small muted">Due: ${a.due||'—'}</div></div><div><button class="btn ghost" onclick="renderAssignments()">Open</button></div>`;
+        list.appendChild(el);
+      });
+      preview.appendChild(list);
+      container.appendChild(preview);
+    }
+
+    window.submitAssignment = function(assignId){
+      const comment = prompt('Enter a short note for your submission (or cancel to upload placeholder):');
+      const db = readDB();
+      const a = db.assignments.find(x=>x.id===assignId);
+      if(!a) return alert('Assignment not found');
+      a.submissions.push({id:'s'+Date.now(),by:currentUser.email,when:Date.now(),note:comment||'',reviewed:false});
+      writeDB(db);
+      alert('Submitted (mock). Teachers can review in their dashboard.');
+      renderAssignments();
+      refreshStats();
+      pushNotif(`${currentUser.name} submitted assignment: ${a.title}`);
+    }
+
+    window.viewSubmissions = function(assignId){
+      const db = readDB();
+      const a = db.assignments.find(x=>x.id===assignId);
+      if(!a) return alert('Not found');
+      let text = `Submissions for ${a.title}:\n\n`;
+      a.submissions.forEach(s=>{
+        text += `${s.by} — ${new Date(s.when).toLocaleString()} — Reviewed: ${s.reviewed ? 'Yes' : 'No'}\n`;
+      });
+      const idx = prompt(text + '\nEnter email to mark reviewed OR leave empty to cancel:');
+      if(idx){
+        const sub = a.submissions.find(s=>s.by===idx);
+        if(sub){ sub.reviewed = true; writeDB(db); alert('Marked reviewed'); refreshStats(); }
+        else alert('No submission from that user.');
+      }
+    }
+
+    function toggleCreateAssignment(){ renderAssignments(); document.getElementById('assignmentFormWrap').classList.toggle('hidden'); }
+
+    /* ========= Q&A Module ========= */
+    function renderQna(){
+      const tpl = document.getElementById('qnaTemplate').content.cloneNode(true);
+      const qList = tpl.querySelector('#qList');
+      tpl.querySelector('#qForm').addEventListener('submit', (ev)=>{
+        ev.preventDefault();
+        const db = readDB();
+        db.qna.push({id:'q'+Date.now(),tag:document.getElementById('qTag').value,question:document.getElementById('qText').value,askedBy:currentUser.email,answers:[]});
+        writeDB(db); renderQna();
+      });
+      const db = readDB();
+      qList.innerHTML=''; db.qna.slice().reverse().forEach(q=>{
+        const it = document.createElement('div'); it.className='item';
+        let html = `<div><strong>${q.tag}</strong><div class="small muted">${q.question}</div><div class="small muted">Asked by: ${q.askedBy}</div>`;
+        if(q.answers.length){ html += `<div class="small muted">Answers: ${q.answers.length}</div>`; }
+        html += '</div>';
+        const right = document.createElement('div');
+        right.innerHTML = `<button class="btn ghost" onclick='openQ("${q.id}")'>Open</button>`;
+        it.innerHTML = html; it.appendChild(right);
+        qList.appendChild(it);
+      });
+      const main = document.getElementById('mainContent'); main.innerHTML=''; main.appendChild(tpl);
+    }
+
+    window.openQ = function(qid){
+      const db = readDB(); const q = db.qna.find(x=>x.id===qid);
+      if(!q) return alert('not found');
+      let detail = `Q: ${q.question}\nAsked by: ${q.askedBy}\n\nAnswers:\n`;
+      q.answers.forEach(a=>detail += `- ${a.by}: ${a.text}\n`);
+      if(currentUser.role==='teacher'){
+        const ans = prompt(detail + '\n\nType your answer (or cancel):');
+        if(ans){ q.answers.push({by:currentUser.email,text:ans,when:Date.now()}); writeDB(db); renderQna(); pushNotif(`New answer to Q: ${q.tag}`); }
+      } else {
+        alert(detail);
+      }
+    }
+
+    function renderQnaPreview(container){
+      const db = readDB();
+      const preview = document.createElement('div'); preview.className='mt card';
+      preview.innerHTML = '<h4>Recent Questions</h4>';
+      const list = document.createElement('div'); list.className='list mt';
+      db.qna.slice().reverse().slice(0,3).forEach(q=>{
+        const el = document.createElement('div'); el.className='item';
+        el.innerHTML = `<div><strong>${q.tag}</strong><div class="small muted">${q.question.slice(0,60)}...</div></div><div><button class="btn ghost" onclick="renderQna()">Open</button></div>`;
+        list.appendChild(el);
+      });
+      preview.appendChild(list);
+      container.appendChild(preview);
+    }
+
+    /* ========= Placements Module ========= */
+    function renderPlacements(){
+      const tpl = document.getElementById('placementTemplate').content.cloneNode(true);
+      const placeList = tpl.querySelector('#placeList');
+      if(currentUser.role==='teacher') tpl.querySelector('#placementFormWrap').classList.remove('hidden');
+      tpl.querySelector('#placementForm')?.addEventListener('submit',(ev)=>{
+        ev.preventDefault();
+        const db = readDB();
+        db.placements.push({id:'p'+Date.now(),company:document.getElementById('plCompany').value,role:document.getElementById('plRole').value,date:document.getElementById('plDate').value,elig:document.getElementById('plElig').value,link:document.getElementById('plLink').value,createdBy:currentUser.email});
+        writeDB(db); alert('Placement posted'); renderPlacements(); pushNotif(`New placement: ${document.getElementById('plCompany').value}`);
+      });
+      const db = readDB();
+      placeList.innerHTML='';
+      db.placements.slice().reverse().forEach(p=>{
+        const it = document.createElement('div'); it.className='item';
+        it.innerHTML = `<div><strong>${p.company} — ${p.role}</strong><div class="small muted">Date: ${p.date || '—'} | Elig: ${p.elig || '—'}</div></div><div><a class="btn" href="${p.link||'#'}" target="_blank">Apply</a></div>`;
+        placeList.appendChild(it);
+      });
+      const main = document.getElementById('mainContent'); main.innerHTML=''; main.appendChild(tpl);
+    }
+
+    function renderPlacementsPreview(container){
+      const db = readDB();
+      const preview = document.createElement('div'); preview.className='mt card';
+      preview.innerHTML = '<h4>Latest Placements</h4>';
+      const list = document.createElement('div'); list.className='list mt';
+      db.placements.slice().reverse().slice(0,3).forEach(p=>{
+        const el = document.createElement('div'); el.className='item';
+        el.innerHTML = `<div><strong>${p.company}</strong><div class="small muted">${p.role} • ${p.date||'—'}</div></div><div><button class="btn ghost" onclick="renderPlacements()">Open</button></div>`;
+        list.appendChild(el);
+      });
+      preview.appendChild(list);
+      container.appendChild(preview);
+    }
+
+    function toggleCreatePlacement(){ renderPlacements(); document.getElementById('placementFormWrap').classList.toggle('hidden'); }
+
+    /* ========= Zoom Meetings Module ========= */
+    function renderZoom(){
+      const main = document.getElementById('mainContent'); main.innerHTML='';
+      const card = document.createElement('div'); card.className='card';
+      card.innerHTML = '<h3>Zoom Meetings</h3><p class="small muted">Teachers can add meeting links; students can open</p>';
+      const db = readDB();
+      const list = document.createElement('div'); list.className='list mt';
+      db.placements.filter(p=>p).slice().reverse().forEach(p=>{}); // just reuse placements area for demo
+
+      // simple meeting storage inside notifications for demo:
+      const meetings = (db.meetings||[]);
+      meetings.slice().reverse().forEach(m=>{
+        const it = document.createElement('div'); it.className='item';
+        it.innerHTML = `<div><strong>${m.title}</strong><div class="small muted">${m.when ? new Date(m.when).toLocaleString() : '—'}</div></div><div><a class="btn" href="${m.link}" target="_blank">Join</a></div>`;
+        list.appendChild(it);
+      });
+      card.appendChild(list);
+
+      if(currentUser.role==='teacher'){
+        const f = document.createElement('div'); f.className='mt card';
+        f.innerHTML = `<h4>Schedule Zoom</h4>
+          <form id="zoomForm">
+            <label>Title</label><input id="zmTitle" required />
+            <label>Link</label><input id="zmLink" placeholder="https://zoom.us/..." />
+            <label>Date & Time</label><input id="zmWhen" type="datetime-local" />
+            <div class="mt"><button class="btn">Publish</button></div>
+          </form>`;
+        card.appendChild(f);
+        card.querySelector('#zoomForm').addEventListener('submit',(ev)=>{
+          ev.preventDefault();
+          const db = readDB();
+          db.meetings = db.meetings || [];
+          db.meetings.push({id:'m'+Date.now(),title:document.getElementById('zmTitle').value,link:document.getElementById('zmLink').value,when:document.getElementById('zmWhen').value,createdBy:currentUser.email});
+          writeDB(db); alert('Meeting scheduled'); renderZoom(); pushNotif(`New meeting: ${document.getElementById('zmTitle').value}`);
+        });
+      }
+
+      main.appendChild(card);
+    }
+
+    function renderZoomPreview(container){
+      const db = readDB();
+      const meetings = db.meetings || [];
+      if(!meetings.length) return;
+      const preview = document.createElement('div'); preview.className='mt card';
+      preview.innerHTML = '<h4>Upcoming Meetings</h4>';
+      const list = document.createElement('div'); list.className='list mt';
+      meetings.slice().reverse().slice(0,2).forEach(m=>{
+        const el = document.createElement('div'); el.className='item';
+        el.innerHTML = `<div><strong>${m.title}</strong><div class="small muted">${m.when ? new Date(m.when).toLocaleString(): '—'}</div></div><div><a class="btn ghost" href="${m.link}" target="_blank">Join</a></div>`;
+        list.appendChild(el);
+      });
+      preview.appendChild(list);
+      container.appendChild(preview);
+    }
+
+    /* ========= Hostel Module ========= */
+    function renderHostel(){
+      const tpl = document.getElementById('hostelTemplate').content.cloneNode(true);
+      const info = tpl.querySelector('#hostelInfo');
+      const compForm = tpl.querySelector('#complaintForm');
+      if(currentUser.role!=='hosteler') { alert('Hostel area available only for hosteler students'); return; }
+      info.innerHTML = `<div><strong>Hostel</strong><div class="small muted">Name: ${currentUser.hostel||'—'} | Room: ${currentUser.room||'—'}</div></div><div class="mt"><h4>Roommates</h4><div class="small muted">— sample / not implemented —</div></div>`;
+      compForm.addEventListener('submit',(ev)=>{
+        ev.preventDefault();
+        const db = readDB();
+        db.complaints.push({id:'c'+Date.now(),user:currentUser.email,title:document.getElementById('compTitle').value,desc:document.getElementById('compDesc').value,time:Date.now()});
+        writeDB(db); alert('Complaint submitted'); pushNotif('New hostel complaint filed');
+      });
+      const main = document.getElementById('mainContent'); main.innerHTML=''; main.appendChild(tpl);
+    }
+
+    /* ========= Preload sample data if empty ========= */
+    (function preload(){
+      const db = readDB();
+      if(!db.users.length){
+        db.users.push({id:'u1',name:'Alice Student',email:'alice@c.edu',pass:'pass',role:'student',dept:'CSE',year:'3',contact:'',hostel:null,room:null});
+        db.users.push({id:'u2',name:'Bala Hosteler',email:'bala@c.edu',pass:'pass',role:'hosteler',dept:'CSE',year:'2',contact:'',hostel:'A-Block',room:'A102'});
+        db.users.push({id:'u3',name:'Prof. Kumar',email:'kumar@c.edu',pass:'pass',role:'teacher',dept:'CSE',year:'',contact:''});
+        db.assignments.push({id:'a1',title:'Math HW1',desc:'Solve Q1-Q5',due:'2025-10-01',target:'CSE-3',createdBy:'kumar@c.edu',submissions:[]});
+        db.placements.push({id:'p1',company:'Infosys',role:'SDE',date:'2025-10-15',elig:'CSE 3/4, CGPA>7',link:'#',createdBy:'kumar@c.edu'});
+        db.qna.push({id:'q1',tag:'Math',question:'How to solve integration question?',askedBy:'alice@c.edu',answers:[]});
+        db.notifications.push({id:'n1',text:'Welcome to EduSphere demo!',time:Date.now()});
+        writeDB(db);
+      }
+    })();
+
+    // initial state: show auth area
+    authArea.classList.remove('hidden');
+
+    // small helpers for previews
+    function renderPlacementsPreview(main){ try{ renderPlacementsPreview; }catch(e){} }
+  </script>
+</body>
+</html>
